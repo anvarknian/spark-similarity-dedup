@@ -3,6 +3,36 @@ from pyspark.sql import functions as F
 from pyspark.ml.feature import Tokenizer, HashingTF, MinHashLSH
 
 # -------------------------------
+# TUNING PARAMETERS (IMPORTANT)
+# -------------------------------
+# numFeatures (HashingTF):
+# - Controls feature vector size (text representation)
+# - Higher = better accuracy, but more memory
+# - Suggested:
+#     small data  (<10k rows):   1000–2000
+#     medium      (10k–1M):      2000–5000
+#     large       (>1M):         5000+
+#
+# numHashTables (MinHashLSH):
+# - Controls similarity search quality
+# - More tables = better match recall, but slower
+# - Suggested:
+#     fast:        2–3
+#     balanced:    3–5
+#     high recall: 5–10
+#
+# threshold (approxSimilarityJoin):
+# - Jaccard distance (0 = identical, 1 = very different)
+# - Lower = stricter matching
+# - Suggested:
+#     strict:    0.3–0.5
+#     balanced:  0.5–0.7   <-- good default
+#     loose:     0.7–0.9
+#
+# Recommended starting point:
+# numFeatures=3000, numHashTables=4, threshold=0.6
+
+# -------------------------------
 # 0. Spark session
 # -------------------------------
 spark = SparkSession.builder.appName("Deduplication").getOrCreate()
